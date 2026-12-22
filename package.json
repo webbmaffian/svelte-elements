@@ -1,6 +1,6 @@
 {
 	"name": "@webbmaffian/svelte-elements",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && npm run prepack",
@@ -60,6 +60,6 @@
 	],
 	"dependencies": {
 		"@floating-ui/dom": "^1.7.0",
-		"@lucide/svelte": "^0.511.0"
+		"@lucide/svelte": "^1.94.0"
 	}
 }

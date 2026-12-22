@@ -2,7 +2,7 @@
 	import { onNavigate } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { writable } from 'svelte/store';
-	import { CircleCheck, Info, TriangleAlert, X, XCircle } from '@lucide/svelte';
+	import { CircleCheck, CircleX, Info, TriangleExclamationPoint, X } from '@lucide/svelte';
 
 	/**
 	 * @typedef {`${string}-${string}-${string}-${string}-${string}`} Id
@@ -86,8 +86,8 @@
 	};
 
 	const icons = new Map([
-		['error', XCircle],
-		['warning', TriangleAlert],
+		['error', CircleX],
+		['warning', TriangleExclamationPoint],
 		['info', Info],
 		['success', CircleCheck]
 	]);
