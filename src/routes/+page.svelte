@@ -26,7 +26,7 @@
 		}
 	];
 
-	let items2b = async (search) => [
+	let items2b = async (/** @type {string} */ search) => [
 		// {
 		// 	id1: 'k',
 		// 	id2: '37',
@@ -74,8 +74,10 @@
 		return [];
 	};
 
-	let result;
+	/** @type {string | undefined} */
+	let result = $state();
 
+	/** @param {any} res */
 	function outputEventData(res) {
 		result = JSON.stringify(res, null, 2);
 	}
@@ -159,7 +161,7 @@
 /> -->
 
 {#if result}
-	<h2>Content of <code>event.detail</code>:</h2>
+	<h2>Selected value:</h2>
 	<pre>{result}</pre>
 {/if}
 

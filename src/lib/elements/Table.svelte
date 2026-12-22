@@ -38,6 +38,7 @@
 -->
 
 <script>
+	/* eslint-disable svelte/require-each-key */
 	import SortableHeadline from './SortableHeadline.svelte';
 
 	/**
@@ -56,21 +57,21 @@
 
 	/**
 	 * @callback ClickHandler
-	 * @argument {PointerEvent} e
-	 * @argument {Object} row
+	 * @argument {MouseEvent} e
+	 * @argument {any} row
 	 */
 
 	/**
+	 * @template {import('svelte').Component<any>} [RComp=import('svelte').Component<any>]
+	 * @template {import('svelte').Component<any>} [HComp=import('svelte').Component<any>]
 	 * @typedef {Object} Column
-	 * @template {import('svelte').ComponentType} RComp
-	 * @template {import('svelte').ComponentType} HComp
 	 * @property {string} [name]
 	 * @property {string} label
 	 * @property {boolean} [sortable]
 	 * @property {Formatter} [format]
 	 * @property {string} [element]
 	 * @property {RComp} [component]
-	 * @property {(row: Object) => import('svelte').ComponentProps<RComp>} [props]
+	 * @property {(row: any) => import('svelte').ComponentProps<RComp>} [props]
 	 * @property {HComp} [hComponent]
 	 * @property {() => import('svelte').ComponentProps<HComp>} [hProps]
 	 * @property {'left'|'center'|'right'} [align]
@@ -90,13 +91,13 @@
 	 * rows: any[];
 	 * identifier?: string;
 	 * updateParam?: boolean;
-	 * rowClass?: () => void;
+	 * rowClass?: (row: any) => string;
 	 * click?: ClickHandler;
 	 * footerRows?: FooterRow[];
-	 * onsort: (state: {name: string, sort: 'asc' | 'desc'}) => void;
+	 * onsort?: (state: import('./SortableHeadline.svelte').SortState) => void;
 	 * isLoading?: boolean;
 	 * loadingSnippet?: import('svelte').Snippet;
-	 * rowSnippet?: import('svelte').Snippet;
+	 * rowSnippet?: import('svelte').Snippet<[row: any, index: number, headers: Column<any>[]]>;
 	}} */
 	let {
 		columns,
@@ -113,7 +114,7 @@
 		rowSnippet
 	} = $props();
 
-	/** @type {Column<any>[]} */
+	/** @type {(Column<any> & { name: string })[]} */
 	const headers = $derived(
 		visibleColumns.map((name) => ({ name, ...columns[name] })).filter((v) => !!v)
 	);
@@ -132,7 +133,7 @@
 					]}
 				>
 					{#if col.sortable}
-						<SortableHeadline name={col.name} {updateParam} on:sort={onsort}>
+						<SortableHeadline name={col.name} {updateParam} {onsort}>
 							{col.label}
 						</SortableHeadline>
 					{:else if col.hComponent}

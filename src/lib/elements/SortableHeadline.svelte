@@ -1,20 +1,50 @@
+<script module>
+	import { VERSION } from '@sveltejs/kit';
+
+	/**
+	 * @typedef {{ sort: string, order: 'asc' | 'desc' }} SortState
+	 */
+
+	// SvelteKit 3 replaced `replaceState`/`keepFocus` with `replace`/`reset` (and throws on
+	// `keepFocus` in dev), while SvelteKit 2 ignores the new options. Pick the right set.
+	/** @type {any} */
+	const gotoOptions =
+		parseInt(VERSION) >= 3
+			? { replace: true, reset: false }
+			: { replaceState: true, keepFocus: true };
+</script>
+
 <script>
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { ArrowDown } from '@lucide/svelte';
-	import { createEventDispatcher } from 'svelte';
 
-	export let name;
-	export let updateParam = true;
-	export let currentOrderBy = null;
-	export let currentOrder = null;
-	export let classes = null;
+	/** @type {{
+	 * name: string;
+	 * updateParam?: boolean;
+	 * currentOrderBy?: string | null;
+	 * currentOrder?: 'asc' | 'desc' | null;
+	 * classes?: string | null;
+	 * onsort?: (state: SortState) => void;
+	 * children?: import('svelte').Snippet;
+	}} */
+	let {
+		name,
+		updateParam = true,
+		currentOrderBy = null,
+		currentOrder = null,
+		classes = null,
+		onsort,
+		children
+	} = $props();
 
+	/** @type {SortState['order'][]} */
 	const orders = ['asc', 'desc'];
-	const dispatch = createEventDispatcher();
 
-	$: active = (currentOrderBy || $page.url.searchParams.get('sort')) === name;
-	$: desc = !active || ($page.url.searchParams.get('order') || currentOrder) === 'desc';
+	const active = $derived((currentOrderBy || page.url.searchParams.get('sort')) === name);
+	const desc = $derived(
+		!active || (page.url.searchParams.get('order') || currentOrder) === 'desc'
+	);
 
 	function updateSort() {
 		const newState = {
@@ -22,16 +52,16 @@
 			order: orders[+!desc] // <- This will flip the boolean and convert it to 1 or 0, which both are valid array positions.
 		};
 
-		dispatch('sort', newState);
+		onsort?.(newState);
 
 		if (updateParam) {
-			updateQueryParam($page, newState);
+			updateQueryParam(page, newState);
 		}
 	}
 
 	/**
-	 * @param {Object} page
-	 * @param {String|Object} key
+	 * @param {typeof page} page
+	 * @param {string | Record<string, any>} key
 	 * @param {String[]|String} [val]
 	 */
 	function updateQueryParam(page, key, val) {
@@ -52,10 +82,6 @@
 				val = val.join(',');
 			}
 
-			if (val instanceof Time) {
-				val = val.toString();
-			}
-
 			val = '' + val;
 
 			if (val.length) {
@@ -65,14 +91,14 @@
 			}
 		}
 
-		return goto('?' + searchParams.toString(), { replaceState: true, keepFocus: true });
+		return goto('?' + searchParams.toString(), gotoOptions);
 	}
 </script>
 
-<!-- svelte-ignore a11y-click-events-have-key-events -->
-<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-<p class:active class:desc class={classes} on:click={updateSort}>
-	<slot />
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<p class={[classes, { active, desc }]} onclick={updateSort}>
+	{@render children?.()}
 	<ArrowDown size="24" color="currentColor" />
 </p>
 

@@ -1,5 +1,8 @@
-<script context="module">
+<script module>
 	import { onNavigate } from '$app/navigation';
+	import { tick } from 'svelte';
+	import { writable } from 'svelte/store';
+	import { CircleCheck, Info, TriangleAlert, X, XCircle } from '@lucide/svelte';
 
 	/**
 	 * @typedef {`${string}-${string}-${string}-${string}-${string}`} Id
@@ -13,7 +16,7 @@
 	 * @prop {Message} message
 	 * @prop {Type} type
 	 * @prop {HTMLElement} [root]
-	 * @prop {import('@floating-ui/dom').OffsetOptions} offsetOptions
+	 * @prop {import('@floating-ui/dom').OffsetOptions} [offsetOptions]
 	 */
 
 	/**
@@ -25,7 +28,7 @@
 	 */
 
 	/**
-	 * @type {import('svelte/store').Writable<Notice>}
+	 * @type {import('svelte/store').Writable<Notice | null>}
 	 */
 	const noticeStore = writable(null);
 
@@ -39,10 +42,10 @@
 		async setNotice(message, args) {
 			const { type, autoHide, root, offsetOptions } = {
 				...{
-					type: 'success',
+					type: /** @type {Type} */ ('success'),
 					autoHide: true,
 					root: undefined,
-					offsetOptions: args.root
+					offsetOptions: args?.root
 						? {
 								mainAxis: 16,
 								crossAxis: 0
@@ -92,56 +95,54 @@
 
 <script>
 	import { computePosition, flip, shift, autoUpdate, offset } from '@floating-ui/dom';
-	import { onDestroy, tick } from 'svelte';
-	import { writable } from 'svelte/store';
-	import { CircleCheck, Info, TriangleAlert, X, XCircle } from '@lucide/svelte';
 	import { fly } from 'svelte/transition';
 
-	export let label = 'Notification';
-	/** @type {'top-left'|'top-center'|'top-right'|'bottom-left'|'bottom-center'|'bottom-right'} */
-	export let position = 'top-right';
-	/** @type {HTMLElement | undefined} */
-	let staticRoot = undefined;
-	export { staticRoot as root };
-	let className = '';
-	export { className as class };
-	/** @type {import('@floating-ui/core').Placement} */
-	export let placement = 'bottom';
-	/** @type {import('@floating-ui/dom').OffsetOptions} */
-	let staticOffsetOptions = {
-		mainAxis: 80,
-		crossAxis: 80
-	};
-	export { staticOffsetOptions as offsetOptions };
-	/** @type {import('@floating-ui/dom').ShiftOptions} */
-	export let shiftOptions = {
-		padding: 0
-	};
-	/** @type {import('svelte/transition').FlyParams} */
-	export let inFly = { duration: 150, y: -8 };
-	/** @type {import('svelte/transition').FlyParams} */
-	export let outFly = { duration: 150, y: -8 };
+	/** @type {{
+	 * label?: string;
+	 * position?: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
+	 * root?: HTMLElement;
+	 * class?: string;
+	 * placement?: import('@floating-ui/dom').Placement;
+	 * offsetOptions?: import('@floating-ui/dom').OffsetOptions;
+	 * shiftOptions?: import('@floating-ui/dom').ShiftOptions;
+	 * inFly?: import('svelte/transition').FlyParams;
+	 * outFly?: import('svelte/transition').FlyParams;
+	}} */
+	let {
+		label = 'Notification',
+		position = 'top-right',
+		root: staticRoot = undefined,
+		class: className = '',
+		placement = 'bottom',
+		offsetOptions: staticOffsetOptions = {
+			mainAxis: 80,
+			crossAxis: 80
+		},
+		shiftOptions = {
+			padding: 0
+		},
+		inFly = { duration: 150, y: -8 },
+		outFly = { duration: 150, y: -8 }
+	} = $props();
 
-	let cleanup = () => {};
-	/** @type {HTMLElement} */
-	let wrapper;
+	/** @type {HTMLElement | undefined} */
+	let wrapper = $state();
 
 	onNavigate(() => {
 		notice.reset();
 	});
 
-	$: root = $notice?.root ?? staticRoot;
-	$: offsetOptions = $notice?.offsetOptions ?? staticOffsetOptions;
+	const root = $derived($notice?.root ?? staticRoot);
+	const offsetOptions = $derived($notice?.offsetOptions ?? staticOffsetOptions);
 
-	$: if (wrapper && $notice && root) {
-		cleanup();
+	$effect(() => {
+		if (!wrapper || !$notice || !root) {
+			return;
+		}
+
 		updatePosition();
 
-		cleanup = autoUpdate(root, wrapper, updatePosition);
-	}
-
-	onDestroy(() => {
-		cleanup();
+		return autoUpdate(root, wrapper, updatePosition);
 	});
 
 	function updatePosition() {
@@ -149,12 +150,14 @@
 			return;
 		}
 
-		computePosition(root, wrapper, {
+		const el = wrapper;
+
+		computePosition(root, el, {
 			placement: placement,
 			middleware: [offset(offsetOptions), flip(), shift(shiftOptions)],
 			strategy: 'fixed'
 		}).then(({ x, y }) => {
-			Object.assign(wrapper.style, {
+			Object.assign(el.style, {
 				left: `${x}px`,
 				top: `${y}px`
 			});
@@ -188,12 +191,13 @@
 		{#key $notice.id}
 			<div class={`item ${$notice.type}`} in:fly={inFly}>
 				{#if icons.has($notice.type)}
-					<span class="icon"><svelte:component this={icons.get($notice.type)} size="20" /></span>
+					{@const Icon = icons.get($notice.type)}
+					<span class="icon"><Icon size="20" /></span>
 				{/if}
 				<div class="content">
 					<span>{$notice.message}</span>
 				</div>
-				<button class="close" on:click={() => notice.reset()}><X /></button>
+				<button class="close" onclick={() => notice.reset()}><X /></button>
 			</div>
 		{/key}
 	</section>

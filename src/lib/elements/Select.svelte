@@ -74,7 +74,7 @@
      * clearOnFocus?: boolean;
      * itemValue?: itemValue;
      * itemLabel?: (item: any) => string;
-     * itemSnippet?: import('svelte').Snippet<any>;
+     * itemSnippet?: import('svelte').Snippet<[any]>;
      * resolveSelectedItems?: resolveSelectedItems;
      * onchange: (item: any[] | any) => void;
 	 * options?: { offset: import('@floating-ui/dom').OffsetOptions, flip: import('@floating-ui/dom').FlipOptions };
