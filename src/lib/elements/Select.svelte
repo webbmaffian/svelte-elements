@@ -1,10 +1,11 @@
 <script module>
+	/* eslint-disable svelte/require-each-key */
 	const itemValueKeys = ['id', 'value'];
 	const itemLabelKeys = ['label', 'name', 'value'];
 
-	/** @typedef {(item: any) => string} itemValue */
-	/** @typedef {(item: any, allItems: any[], itemValue: itemValue) => string} itemLabel */
-	/** @typedef {(value: string | string[]) => Promise<any | any[]>} resolveSelectedItems */
+	/** @typedef {(item: any) => string} itemValue */
+	/** @typedef {(item: any, allItems: any[], itemValue: itemValue) => string} itemLabel */
+	/** @typedef {(value: string | string[]) => Promise<any | any[]>} resolveSelectedItems */
 	/** @typedef {(search: string) => Promise<any[]>} getter */
 
 	/** @type {itemValue} */
@@ -60,14 +61,14 @@
 	/** @type {{
      * id: string;
      * placeholder?: string;
-     * items: any[] | getter;
+     * items: any[] | getter;
      * multiple?: boolean;
      * selected?: string | string[];
      * clearable?: boolean;
      * createable?: boolean;
      * disabled?: boolean;
      * required?: boolean;
-     * class?: string | string[];
+     * class?: string | string[];
      * dropdownClass?: string;
      * createPrefix?: string;
      * emptyLabel?: string;
@@ -238,7 +239,7 @@
 		}
 	}
 
-	/** @param {any} search  */
+	/** @param {any} search  */
 	function createItem(search) {
 		const newItem = getCreatedItem?.(search);
 
@@ -471,7 +472,6 @@
 	</label>
 
 	{#if open}
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<ul
 			bind:this={dropdownElement}
@@ -512,7 +512,7 @@
 					data-index={i}
 					class={[
 						'cursor-pointer p-2',
-						i === targetIndex && 'current',
+						i === targetIndex && 'bg-gray-300',
 						!multiple &&
 							selectedItem &&
 							itemValue(item) === itemValue(selectedItem) &&
@@ -526,7 +526,7 @@
 			{#if isCreateable}
 				<li
 					data-index={nonSelectedItems.length}
-					class={['', targetIndex === nonSelectedItems.length && 'current']}
+					class={['', targetIndex === nonSelectedItems.length && 'bg-gray-300']}
 				>
 					{createPrefix} "{search}"
 				</li>
@@ -538,8 +538,6 @@
 </article>
 
 <style>
-	@reference 'tailwindcss';
-
 	:root {
 		--wme-dropdown-input-background-color: transparent;
 		--wme-dropdow-input-border: none;
@@ -552,11 +550,5 @@
 		--wme-dropdow-max-height: 16rem;
 		--wme-dropdown-input-box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
 		--wme-dropdown-input-border-radius: 0.5rem;
-	}
-
-	article {
-		.current {
-			@apply bg-gray-300;
-		}
 	}
 </style>
