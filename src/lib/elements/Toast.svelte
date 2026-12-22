@@ -191,7 +191,7 @@
 		{#key $notice.id}
 			<div class={`item ${$notice.type}`} in:fly={inFly}>
 				{#if icons.has($notice.type)}
-					{@const Icon = icons.get($notice.type)}
+					{const Icon = $derived(icons.get($notice.type))}
 					<span class="icon"><Icon size="20" /></span>
 				{/if}
 				<div class="content">

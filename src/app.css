@@ -1,12 +1,13 @@
 @import 'tailwindcss';
 
-html, body {
-    margin: 0;
-    padding: 0;
+html,
+body {
+	margin: 0;
+	padding: 0;
 }
 
 main {
-    margin: 0 auto;
-    padding: 64px;
-    max-width: 640px;
+	margin: 0 auto;
+	padding: 64px;
+	max-width: 640px;
 }

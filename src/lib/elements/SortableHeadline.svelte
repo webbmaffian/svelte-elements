@@ -42,9 +42,7 @@
 	const orders = ['asc', 'desc'];
 
 	const active = $derived((currentOrderBy || page.url.searchParams.get('sort')) === name);
-	const desc = $derived(
-		!active || (page.url.searchParams.get('order') || currentOrder) === 'desc'
-	);
+	const desc = $derived(!active || (page.url.searchParams.get('order') || currentOrder) === 'desc');
 
 	function updateSort() {
 		const newState = {

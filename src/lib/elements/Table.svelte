@@ -175,7 +175,7 @@
 								{#if col.component}
 									<col.component {...col.props ? col.props(row) : {}} />
 								{:else if col.element}
-									{@const val = col.format ? col.format(row[col.name], row, col.name) : row[col.name]}
+									{const val = $derived(col.format ? col.format(row[col.name], row, col.name) : row[col.name])}
 
 									{#if val}
 										<svelte:element this={col.element} {...col.props ? col.props(row) : {}}>
